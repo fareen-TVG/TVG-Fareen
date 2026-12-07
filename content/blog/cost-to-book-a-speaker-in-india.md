@@ -3,7 +3,6 @@ title: How Much Does It Cost to Book a Speaker in India? (2027 Guide)
 date: 2026-12-07
 description: What does it cost to book a keynote, celebrity or motivational speaker in India? Learn what affects speaker fees, what else to budget for, and how to get a free quote.
 image: harsha-bhogle
-draft: true
 cover_tag: Planning guide
 cover_title: What Does a Speaker Cost?
 cover_subtitle: A 2027 guide for event planners in India
