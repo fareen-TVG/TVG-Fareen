@@ -984,6 +984,18 @@ def nice_date(d):
     return datetime.date.fromisoformat(d).strftime('%-d %B %Y')
 
 
+def faq_items(body):
+    # Questions are the ### headings under a "## Frequently asked questions" heading.
+    m = re.search(r'^## Frequently asked questions\s*$(.*?)(?=^## |\Z)', body, re.M | re.S)
+    if not m:
+        return []
+    items = []
+    for q, ans in re.findall(r'^### (.+?)\s*$\n(.*?)(?=^### |\Z)', m.group(1), re.M | re.S):
+        text = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', ' '.join(ans.split()))
+        items.append((q.strip(), text.strip()))
+    return items
+
+
 def post_cover(po):
     # Collage made by tools/make_cover.py; falls back to the lead speaker's photo.
     collage = f"Images/blog/{po['slug']}.jpg"
@@ -1018,8 +1030,14 @@ for po in POSTS:
           "publisher": {"@id": SITE + "/#organization"},
           "mainEntityOfPage": f"{SITE}/blog/{po['slug']}.html"}
     if cover: ld["image"] = f"{SITE}/{cover}"
+    lds = [ld]
+    faq = faq_items(po['body'])
+    if faq:
+        lds.append({"@context": "https://schema.org", "@type": "FAQPage",
+                    "mainEntity": [{"@type": "Question", "name": q,
+                                    "acceptedAnswer": {"@type": "Answer", "text": ans}} for q, ans in faq]})
     page(f"blog/{po['slug']}.html", f"{po['title']} | TalentVerse Global", po['description'], art,
-         ld=[ld, crumbs(('Home', ''), ('Blog', 'blog.html'), (po['title'], f"blog/{po['slug']}.html"))],
+         ld=lds + [crumbs(('Home', ''), ('Blog', 'blog.html'), (po['title'], f"blog/{po['slug']}.html"))],
          og_image=cover or 'Images/og-image.jpg', active='blog.html')
 
 cards = '\n'.join(
